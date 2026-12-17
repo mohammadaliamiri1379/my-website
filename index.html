@@ -1,484 +1,580 @@
 <!DOCTYPE html>
-<html class="no-js" lang="en">
-
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My Portfolio</title>
-	<link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-	<link rel="icon" href="favicon.ico" type="image/x-icon">
-    <link href="https://fonts.googleapis.com/css?family=Lato:300,400,700,900" rel="stylesheet">
-    <link rel="stylesheet" href="libs/font-awesome/css/font-awesome.min.css">
-    <link href="css/bootstrap.min.css" rel="stylesheet">
-    <link href="css/styles.css" rel="stylesheet">
-    <script src="js/myJS.js"></script>
+<script>/* pick theme before paint: saved choice, else the system setting */
+(function(){var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(t==="dark")document.documentElement.dataset.theme="dark"})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohammadali Amiri — Telecom Engineer · Network Software</title>
+<meta name="description" content="Mohammadali Amiri: M.Sc. Telecommunications Engineering student at Politecnico di Milano, building network software, Linux/eBPF systems and AI tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  /* Retro "old robot game" theme: white paper, black ink, blue links (like the reference site),
+     pixel fonts, hard 1-bit shadows, square packets. Change colours here. */
+  :root{
+    --paper:#ffffff; --ink:#000000; --muted:#555555; --faint:#e4e4e4;
+    --req:#2962ff;   /* request packets + links (blue)  */
+    --res:#ff8f00;   /* response packets (orange)       */
+    --data:#ff2d95;  /* résumé data packets (magenta)   */
+    --err:#ff1744; --ok:#00c853;
+    --pixel:"Press Start 2P", monospace;   /* headings, labels  */
+    --mono:"VT323", ui-monospace, monospace; /* body text       */
+    --shade:#000000; --hover:#e8eeff; --veil:rgba(255,255,255,.85);
+    --shadow:4px 4px 0 var(--shade);
+  }
+  /* dark mode: same retro style, inverted ink */
+  [data-theme="dark"]{
+    --paper:#0e0e10; --ink:#f2f2f2; --muted:#a3a3a3; --faint:#2a2a2e;
+    --req:#6b9bff; --res:#ffab40; --data:#ff4fa7;
+    --shade:#4b4b55; --hover:#18244d; --veil:rgba(14,14,16,.85);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font:22px/1.3 var(--mono)}
+  a{color:var(--req);text-decoration:none} a:hover{text-decoration:underline}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @keyframes blink{50%{opacity:0}}
 
-<!--    <script src='https://kit.fontawesome.com/a076d05399.js' crossorigin='anonymous'></script>-->
+  /* ---------- top bar ---------- */
+  .top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 22px;
+       background:var(--paper);border-bottom:2px solid var(--ink)}
+  .brand{display:flex;align-items:center;gap:10px;font:10px var(--pixel);color:var(--ink)}
+  .brand .led{width:10px;height:10px;background:var(--ok);border:2px solid var(--ink);animation:blink 1.2s steps(1) infinite}
+  .brand .dim{color:var(--muted)}
+  .top nav{display:flex;gap:18px;flex-wrap:nowrap;white-space:nowrap}
+  .top nav a{color:var(--ink);font-size:21px} .top nav a:hover{color:var(--req)}
+  .top nav a::before{content:"> ";opacity:0} .top nav a:hover::before{opacity:1}
+  .top .right{display:flex;align-items:center;gap:22px}
+  .themebtn{font:8px var(--pixel);color:var(--ink);background:var(--paper);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shade);padding:7px 9px;cursor:pointer}
+  .themebtn:hover{color:var(--req);border-color:var(--req)}
+  .themebtn:active{transform:translate(3px,3px);box-shadow:none}
+  .dot{fill:var(--faint)}
+  body{transition:background-color .3s,color .3s}
+  @media (max-width:960px){.top nav{display:none}}
+
+  /* ---------- hero / topology ---------- */
+  .stage{position:relative;height:calc(100svh - 48px);min-height:520px;display:flex;flex-direction:column;overflow:hidden}
+  .intro{position:absolute;left:28px;top:26px;max-width:360px;z-index:2;pointer-events:none}
+  .intro h1{margin:0 0 12px;font:22px/1.4 var(--pixel);text-shadow:3px 3px 0 var(--req)}
+  .intro .role{font:9px/1.6 var(--pixel);color:var(--muted);margin-bottom:12px}
+  .intro p{margin:0;font-size:21px;line-height:1.2;background:var(--veil)}
+  .intro b{color:var(--data);font-weight:400}
+  svg#net{flex:1;width:100%;min-height:0;display:block;shape-rendering:crispEdges}
+  .scrollhint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font:9px var(--pixel);z-index:2;animation:blink 1.2s steps(1) infinite}
+  @media (max-aspect-ratio:85/100){
+    .intro{position:static;padding:18px 20px 0;max-width:none}
+    .intro h1{font-size:17px}
+    .scrollhint{display:none}
+  }
+
+  .link{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4}
+  .link.active{stroke:var(--req);stroke-width:4;stroke-dasharray:none}
+  .link.data{stroke:var(--data)}
+  .speed{font:18px var(--mono);fill:var(--muted)}
+  .node .host,.node .sub,.speed{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+
+  .node{cursor:pointer;outline:none}
+  .node .shadow{fill:var(--shade)}
+  .node .tile{fill:var(--paper);stroke:var(--ink);stroke-width:3;transition:transform .08s}
+  .node .icon{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:square;stroke-linejoin:miter;shape-rendering:geometricPrecision;transition:transform .08s}
+  .node .host{font:8px var(--pixel);fill:var(--ink);text-anchor:middle}
+  .node .sub{font:19px var(--mono);fill:var(--muted);text-anchor:middle;text-transform:uppercase}
+  .node:hover .tile,.node:focus-visible .tile,.node.on .tile{fill:var(--hover);stroke:var(--req)}
+  .node:hover .icon,.node:focus-visible .icon,.node.on .icon{stroke:var(--req)}
+  .node:active .tile,.node:active .icon{transform:translate(3px,3px)}
+  .node .status{fill:var(--ok);stroke:var(--ink);stroke-width:1.5}
+  .node.hit .tile{animation:hit .4s steps(2)}
+  @keyframes hit{50%{fill:var(--res)}}
+  .badge{font:7px var(--pixel);fill:var(--paper)} .badge-bg{fill:var(--data);stroke:var(--ink);stroke-width:2}
+  .pulse{fill:none;stroke:var(--data);stroke-width:3;stroke-dasharray:8 6;animation:march 1s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-28}}
+  #dlbar{fill:var(--data)}
+
+  .pkt{stroke:var(--ink);stroke-width:1.5}
+  .pkt.req{fill:var(--req)} .pkt.res{fill:var(--res)} .pkt.data{fill:var(--data)} .pkt.err{fill:var(--err)}
+  .pkt.faint{opacity:.3;stroke:none;fill:var(--ink)}
+
+  .legend{position:absolute;left:24px;bottom:16px;z-index:2;display:flex;gap:18px;font-size:20px}
+  .legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;background:var(--c);border:2px solid var(--ink)}
+  @media (max-aspect-ratio:85/100){.legend{display:none}.node .host{font-size:13px}.node .sub{font-size:28px}.speed{font-size:26px}}
+
+  /* HUD: transfer monitor */
+  .hud{position:fixed;left:20px;bottom:50px;z-index:30;width:300px;background:var(--paper);border:3px solid var(--ink);
+       padding:12px 14px;font-size:20px;line-height:1.15;box-shadow:var(--shadow)}
+  .hud[hidden]{display:none}
+  .hud .row{display:flex;justify-content:space-between;color:var(--muted);margin-top:2px}
+  .hud .row b{color:var(--ink);font-weight:400}
+  .hud .title{font:21px/1.1 var(--mono);color:var(--data)}
+  .hud .bar{height:14px;border:2px solid var(--ink);margin:8px 0 6px;padding:2px}
+  .hud .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--data) 0 8px,transparent 8px 10px)}
+  .hud.err .title{color:var(--err)} .hud.err .bar i{background:var(--err)}
+  .hud.ping .title{color:var(--req)} .hud.ping .bar{display:none}
+  @media (max-width:520px){.hud{left:12px;right:12px;width:auto}}
+
+  /* ---------- plain page ---------- */
+  .page{max-width:820px;margin:0 auto;padding:30px 22px 80px;border-top:2px dashed var(--ink)}
+  section{padding:56px 0 8px;scroll-margin-top:56px;transition:background .3s}
+  section.flash{background:var(--hover);outline:3px solid var(--req);outline-offset:12px}
+  section h2{margin:0 0 18px;font:18px/1.4 var(--pixel);text-shadow:2px 2px 0 var(--faint)}
+  section p{margin:0 0 14px;font-size:22px;line-height:1.3;text-align:justify}
+
+  .about{display:grid;grid-template-columns:170px 1fr;gap:28px;align-items:start}
+  .about img{width:170px;height:170px;border-radius:2em;object-fit:cover;border:3px solid var(--ink);box-shadow:var(--shadow)}
+  @media (max-width:600px){.about{grid-template-columns:1fr}.about img{width:130px;height:130px}}
+  .kv{width:100%;border-collapse:collapse;font-size:21px;margin-top:6px}
+  .kv td{padding:5px 0;border-bottom:2px dotted var(--faint);vertical-align:top}
+  .kv td:first-child{color:var(--muted);width:38%}
+  .state{color:var(--ok)}
+  .btn{display:inline-flex;align-items:center;gap:10px;margin-top:18px;font:10px var(--pixel);color:var(--paper);background:var(--data);
+       border:3px solid var(--ink);padding:12px 16px;cursor:pointer;box-shadow:var(--shadow)}
+  .btn:hover{background:var(--req)}
+  .btn:active{transform:translate(4px,4px);box-shadow:none}
+
+  /* packet-header section labels */
+  .pkthdr{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;font-size:19px}
+  .pkthdr span{border:2px solid var(--ink);padding:0 8px;background:var(--paper)}
+  .pkthdr span::before{content:"[ "} .pkthdr span::after{content:" ]"}
+  .pkthdr b{color:var(--req);font-weight:400} .pkthdr a{color:var(--res)}
+
+  /* traceroute: old green-phosphor CRT screen */
+  .term{border:3px solid var(--ink);background:#081208;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .term::after{content:"";position:absolute;inset:0;pointer-events:none;
+       background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px)}
+  .term-bar{display:flex;align-items:center;gap:6px;padding:7px 12px;background:var(--paper);border-bottom:3px solid var(--ink);font:8px var(--pixel)}
+  .term-bar i{width:10px;height:10px;border:2px solid var(--ink);background:var(--paper)} .term-bar i:first-child{background:var(--err)}
+  .term-bar span{margin-left:auto}
+  .term-body{padding:16px 18px;font-size:22px;line-height:1.25;color:#39ff6a;text-shadow:0 0 4px rgba(57,255,106,.55)}
+  .tl.muted{color:#1fae47} .tl .ps{color:#b6ffc8}
+  .tl.hop{display:flex;align-items:baseline;gap:10px}
+  .tl.hop .n{width:20px;text-align:right;color:#ffd166}
+  .tl.hop .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .tl.hop .y{color:#1fae47}
+  .tl.hop .ms{width:62px;text-align:right;color:#1fae47}
+  .tl.hop .fill{flex:1;border-bottom:2px dotted #1a6b31;transform:translateY(-5px);min-width:16px}
+  .tl.note{padding-left:30px;color:#1a8f3c;font-size:19px;line-height:1.1;margin-bottom:6px}
+  .tl.hop:has(+ .tl.hop){margin-bottom:6px}
+  .tl.here .t{color:#b6ffc8}
+  .tl.here::after{content:"█";animation:blink 1s steps(1) infinite}
+  .js .term .tl{opacity:0}
+  .js .term .tl.shown{opacity:1}
+  @media (max-width:600px){.term-body{font-size:19px;padding:14px}.tl.hop .ms{display:none}}
+
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  @media (max-width:600px){.cards{grid-template-columns:1fr}}
+  .card{border:2px solid var(--ink);border-radius:10px;padding:16px;background:var(--paper);display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .1s,box-shadow .1s}
+  .card:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--req)}
+  .card h3{margin:0 0 8px;font:12px/1.5 var(--pixel)}
+  .card p{font-size:20px;line-height:1.2;color:var(--muted);margin:0 0 10px;flex:1;text-align:left}
+  .card .proc{font-size:18px;color:var(--ok);margin-bottom:6px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .tags span{font-size:17px;padding:0 8px;border:2px solid var(--ink)}
+  .card a{font-size:20px}
+
+  .ifgroup{margin-bottom:20px}
+  .ifgroup h3{font:9px/1.6 var(--pixel);color:var(--muted);margin:0 0 10px}
+  .ports{display:flex;flex-wrap:wrap;gap:10px}
+  .ports span{font-size:20px;padding:2px 10px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shade);background:var(--paper)}
+  .ports span::before{content:"";display:inline-block;width:8px;height:8px;background:var(--ok);border:2px solid var(--ink);margin-right:8px;vertical-align:1px}
+
+  .goto{display:grid;grid-template-columns:160px 1fr;width:100%;text-align:left;background:none;border:0;border-bottom:2px dotted var(--faint);
+        color:var(--ink);font:21px var(--mono);padding:4px 0;cursor:pointer}
+  .goto span{color:var(--muted)} .goto:hover{color:var(--req)} .goto:hover span::before{content:"> "}
+
+  footer{border-top:2px solid var(--ink);padding:16px 22px;font-size:19px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
 </head>
-
 <body>
-    <div id="mobile-menu-open" class="shadow-large">
-        <i class="fa fa-bars" aria-hidden="true"></i>
-    </div>
 
-    <header>
-        <div id="mobile-menu-close">
-            <span>Close</span> <i class="fa fa-times" aria-hidden="true"></i>
-        </div>
-        <ul id="menu" class="shadow">
-            <li>
-                <a href="#about">About</a>
-            </li>
-            <li>
-                <a href="#experience">Experience</a>
-            </li>
-            <li>
-                <a href="#education">Education</a>
-            </li>
-            <li>
-                <a href="#projects">Projects</a>
-            </li>
-        </ul>
-    </header>
-
-
-    <div id="lead">
-        <div id="lead-content">
-            <h1>Mohammad-Ali Amiri</h1>
-            <h2>Electrical Engineer and Researcher and Developer</h2>
-            <a href="https://drive.google.com/file/d/1r38MeG_bXnQxrot39NBde5fnS3xQkVQ-/view?usp=sharing" class="btn-rounded-white">Download Resume</a>
-        </div>
-
-        <div id="lead-overlay"></div>
-
-        <div id="lead-down">
-            <span>
-                <i class="fa fa-chevron-down" aria-hidden="true"></i>
-            </span>
-        </div>
-    </div>
-
-    <div id="about">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-12 mx-auto" style="text-align: center">
-                    <h2 class="heading" style="text-align: center">About Me</h2>
-                </div>
-                <div class="col-md-12">
-                    <div class="col-md-4">
-                        <img src="images/about-me.jpg" width="350">
-                    </div>
-                    <div class="col-md-8">
-                        <p style="text-align: justify;">
-                            <p>Welcome to my personal website! I'm MohammadAli, but you can call me Mandal. I'm a passionate data scientist with a diverse range of interests and a strong background in engineering. From an early age, I was captivated by the world of science, and my enthusiasm led me to delve into influential books like Kleppner mechanics. While my peers were engrossed in other hobbies during my adolescence, I found myself deeply immersed in engineering and university textbooks such as Silverman Mathematica and Griffith Electrodynamics.
-
-                                <p>Throughout my career, I have gained experience in diverse fields, including embedded systems, data science, power electronics, and control theories. This multidisciplinary background has equipped me with a unique skill set, allowing me to approach problems from different perspectives and find innovative solutions. Ultimately, it was the dynamic and ever-evolving nature of data science that captured my attention and inspired me to pursue it as a professional path.
-
-                                    <p>As an "A_ENFJ" according to the Myers-Briggs Type Indicator (MBTI), my empathetic and intuitive nature serves as a driving force behind my work in data science. I believe in understanding the human element behind the data and harnessing it to drive positive change.
-
-                                        <p>While my professional focus lies in data science, my interests extend beyond the technical realm. I have cultivated a deep appreciation for psychology and economics, actively exploring thought-provoking books by influential figures such as Freud, Mankiwe, Thomas Hobbes, john locke and Adam smith. Additionally, I have delved into the intricacies of macroeconomics and microeconomics, enhancing my understanding of economic systems and their interplay with data.
-
-                                            <p>Known for my unwavering work ethic, I am dedicated and driven to make the most of every opportunity that comes my way. I thrive on challenges and firmly believe that hard work and perseverance are key ingredients for achieving meaningful results. However, my interests and passions extend beyond the world of data science and engineering. I find solace and inspiration in the captivating realms of movies and novels and my love for movies led me to explore film editing as a creative activity. Some of my favorite writers include the likes of Dostoevsky, Tolstoy, Kafka, Shakespeare, Ibsen, and Chekhov. Their works have left a profound impact on my perspective, deepening my understanding of the human condition and fueling my creativity and imagination.
-
-                                                <p>Thank you for taking the time to visit my website. I am excited to connect with fellow enthusiasts, collaborate on exciting projects, and make a positive impact in the field of data science. Together, we can explore the vast possibilities and potential that lie within this ever-evolving discipline.
-                    </p>
-
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="experience" class="background-alt">
-        <h2 class="heading">Experience</h2>
-        <div id="experience-timeline">
-            <div data-date="2022">
-                <h3>Soheil Darvish</h3>
-                <h4>Embeded Developer</h4>
-                <p>
-                    As an embedded programmer, I was responsible for developing nRF52832 libraries within the Mbed framework. During this role, I encountered and addressed several challenges, including issues related to voltage fluctuations, ROS programming, and timing synchronization, <a href="https://github.com/mohammadaliamiri1379/NRF52832-libraries/tree/main"> code
-                </p></a>
-            </div>
-
-            <div data-date="2021">
-                <h3>Parvizi</h3>
-                <h4>Research and Development</h4>
-                <p>
-                    I worked as research and development with creating a demonstration system for integrating the Zapi driver with Bluetooth technology to transform it into an IoT-enabled device. My responsibilities included coding, which was based on the Mbed library and designing the PCB and Shematic. Addressing safety concerns, ensuring userfriendliness, and implementing product customization options were notable challenges that we successfully tackled during the project. This system enabled us to use the Zapi driver to control not only the speed but also the position of the motor, expanding its capabilities significantly. I also edited the introduction of the product, which you can see <a href="https://www.linkedin.com/posts/mohammad-ali-amiri-3bb5b9207_%DA%A9%D9%86%D8%AA%D8%B1%D9%84-%D9%85%D9%88%D9%82%D8%B9%DB%8C%D8%AA-%D9%85%D9%88%D8%AA%D9%88%D8%B1-%D8%A8%D8%A7-%D8%A8%D9%84%D9%88%D8%AA%D9%88%D8%AB-%D9%86%D8%B3%D9%84-5-%D9%BE%D8%B1%D9%88%DA%98%D9%87-activity-6852970324355493888-lBcN"> hear,<a href="https://github.com/mohammadaliamiri1379/Position-Controll-with-nrf52832-">code
-                </p>
-            </div>
-
-            <div data-date="2020">
-                <h3>Self-Employed</h3>
-                <h4>Video Editing</h4>
-                <p>
-                    
-                    Due to my deep passion for cinema, I have acquired video editing skills since my early days and have extensive experience using Premiere Pro. I've edited numerous videos, and some of them are available for viewing and listed below.
-                    
-                </p>
-
-                <p>
-                    <a href="https://youtu.be/1zGm-cJKX0U">
-                        Koodakan Fereshte Hastand (Kids Are of the Angels):
-                    </a>
-                </p>
-                <p>
-                    <a href="https://youtu.be/ONpH2OCAtBQ">
-                        A Quite Place Story Mix
-                    </a>
-                </p>
-                <p>
-                    <a href="https://youtu.be/3Lu5YJG70KY">
-                        Five Feet Apart - Adele - Somone Like You
-                    </a>
-                </p>
-            </div>
-
-        </div>
-    </div>
-
-    <div id="education">
-        <h2 class="heading">Education</h2>
-
-
-        <div class="education-block">
-            <h3>Iran University of Science and Technology</h3>
-            <span class="education-date">Sept 2018 - Sept 2022</span>
-            <h4>Bachelor of Science in Electrical-Control Engineering</h4>
-            <p style="text-align: justify">
-                    Graduating from IUST, a prestigious institution, has equipped me with a strong academic foundation and practical skills in control systems. The admission process, known as the Konkur exam, was highly competitive, and I am honored to have achieved a position in the top 0.01% of participants. IUST offers distinct advantages such as a rigorous curriculum, exceptional faculty members, state-of-the-art facilities, and a focus on research and innovation. These advantages have provided me with comprehensive theoretical knowledge, hands-on experience, and the ability to tackle real-world challenges in the field of electrical engineering control.
-            </p>
-        </div>
-    </div>
-    <div class="education-block">
-        <h3>Iran University of Science and Technology</h3>
-        <span class="education-date">Sept 2018 - Sept 2022</span>
-        <h4>Master of Science in Bio Electric Engineering</h4>
-        <p style="text-align: justify">
-                
-        I am currently pursuing a Master of Science degree at Iran University of Science. I was selected as a high-achieving student to join this program without the need for an entrance exam. My primary area of focus within this program is Brain-Computer Interfaces and EEG (Electroencephalography) classification.
-        </p>
-    </div>
+<div class="top">
+  <a class="brand" href="#"><span class="led"></span>mohammadaliamiri1379<span class="dim">.github.io</span></a>
+  <div class="right">
+  <nav aria-label="Sections">
+    <a href="#about">about</a><a href="#experience">experience</a><a href="#projects">projects</a>
+    <a href="#skills">skills</a><a href="#links">links</a><a href="#contact">contact</a>
+  </nav>
+  <button class="themebtn" id="themeBtn" type="button" aria-label="Switch dark mode">DARK</button>
+  </div>
 </div>
 
-    <div id="projects" class="background-alt">
-        <h2 class="heading">Projects</h2>
-        <div class="container">
-            <div class="row">
-                <div class="project shadow-large">
-                    <div class="project-image">
-                        <img src="images/project.jpg" />
-                    </div>
-                    <div class="project-info">
-                        <h3>Predictive maintenance</h3>
-                        <div style="height: 150px; overflow: auto; text-align: justify; padding: 15px">
-                            <p>
-                                <p>
-                                    Prognostics and health management is an important topic in the industry for predicting the state of assets to avoid downtime and failures. 
-                               
-                                    I was responsible for developing the entire codebase for this project. This included all aspects of the code, from data preprocessing and model development to training and evaluation. I played a central role in building and implementing the predictive models for Remaining Useful Life (RUL) estimation. Despite my comprehensive efforts in coding and model development, we unfortunately faced challenges that ultimately prevented us from finalizing a contract with the concrete factory company.
-                                    
-                                </p>
-                            </p>
-                        </div>
-                        <br>
-                        
-                        <a href="https://github.com/mohammadaliamiri1379/predict_RLU">Source Code</a>
-                    </div>
-                </div>
+<!-- ===================== HERO: THE NETWORK ===================== -->
+<header class="stage">
+  <div class="intro">
+    <h1>Mohammadali Amiri</h1>
+    <div class="role">Telecom Engineer · Network Software</div>
+    <p>This is my network. Click any device to send it a request. The <b>database</b> holds my résumé and streams it to your computer.</p>
+  </div>
 
-                <div class="project shadow-large">
-                    <div class="project-image">
-                        <img src="images/project.jpg" />
-                    </div>
-                    <!-- End .project-image -->
-                    <div class="project-info">
-                        <h3>The Arrangement of Products</h3>
-                        <div style="height: 150px; overflow: auto; text-align: justify; padding: 15px">
-                            <p>
-                                I participated in a competition organized by Torob.com for their recommended system project, where I had the opportunity to contribute to the design of a spell checker. The objective of the overall project was to optimize the arrangement of products shown to users, ensuring they click on the first products presented to them. In addition to this goal, we faced the challenge of the "cold start" assumption, meaning we couldn't rely on the user's search history.
+  <svg id="net" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Network diagram: each device is a section of this site">
+    <defs>
+      <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><rect class="dot" x="0" y="0" width="2" height="2"/></pattern>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <g id="i-router"><ellipse cx="0" cy="-7" rx="22" ry="8"/><path d="M-22 -7v14a22 8 0 0 0 44 0v-14"/><path d="M-9 -10l6 2.5M9 -4l-6 -2.5M-9 -4l6 -2.5M9 -10l-6 2.5"/></g>
+      <g id="i-switch"><rect x="-25" y="-12" width="50" height="24" rx="3"/><path d="M-15 -4h22m-4 -3.5l4 3.5-4 3.5M15 5h-22m4 -3.5l-4 3.5 4 3.5"/></g>
+      <g id="i-server"><rect x="-16" y="-23" width="32" height="46" rx="3"/><path d="M-16 -8h32M-16 7h32M-9 -15.5h8M-9 0h8M-9 15h8"/><circle cx="9" cy="-15.5" r="1.6"/><circle cx="9" cy="0" r="1.6"/><circle cx="9" cy="15" r="1.6"/></g>
+      <g id="i-db"><ellipse cx="0" cy="-15" rx="18" ry="6"/><path d="M-18 -15v30a18 6 0 0 0 36 0v-30M-18 -5a18 6 0 0 0 36 0M-18 5a18 6 0 0 0 36 0"/></g>
+      <g id="i-firewall"><rect x="-23" y="-17" width="46" height="34" rx="2"/><path d="M-23 -6h46M-23 6h46M-8 -17v11M10 -17v11M-16 -6v12M2 -6v12M18 -6v12M-8 6v11M10 6v11"/></g>
+      <g id="i-cloud"><path d="M-15 13C-26 13-26-2-15-2-15-15 3-19 9-8 17-12 25-4 21 4 27 6 25 13 18 13Z"/></g>
+      <g id="i-tower"><circle cx="0" cy="-8" r="3"/><path d="M0 -4L-10 22M0 -4L10 22M-6 10h12M-8 16h16"/><path d="M-8 -16A11 11 0 0 0 -8 0M8 -16A11 11 0 0 1 8 0M-14 -21A18 18 0 0 0 -14 5M14 -21A18 18 0 0 1 14 5"/></g>
+      <g id="i-laptop"><rect x="-18" y="-17" width="36" height="25" rx="2"/><path d="M-25 12h50l-3 5h-44z"/></g>
+      <g id="i-nms"><rect x="-21" y="-17" width="42" height="29" rx="2"/><path d="M-14 5l7-8 6 4 8-10 7 5M0 12v6M-8 19h16"/></g>
+    </defs>
+    <rect id="bg" width="1000" height="1000" fill="url(#grid)"/>
+    <g id="wires"></g><g id="packets"></g><g id="nodes"></g>
+  </svg>
 
-    Throughout the competition, we encountered various obstacles, including query searches with spelling mistakes. Recognizing the significance of accurate matching, I took the initiative to design and implement a spell checker. This spell checker played a crucial role in improving the accuracy and relevance of the search results by identifying and suggesting corrections for misspelled search queries.
+  <div class="legend">
+    <span style="--c:var(--req)">request</span><span style="--c:var(--res)">response</span><span style="--c:var(--data)">résumé data</span>
+  </div>
+  <div class="scrollhint">▼ SCROLL TO CONTINUE ▼</div>
+</header>
 
-    Moreover, we confronted the challenge of processing a large amount of data within an optimized timeframe. To address this, I focused on developing a suitable topology and refining my code to reduce processing time. Although one particular code required 49 hours to process the data, I continuously worked on enhancing its efficiency.
+<div class="hud" id="hud" hidden aria-live="polite">
+  <div class="title" id="hudTitle">db-resume → you</div>
+  <div class="bar"><i id="hudBar"></i></div>
+  <div class="row"><span id="hudK1">file</span><b id="hudFile">resume.pdf</b></div>
+  <div class="row"><span id="hudK2">received</span><b id="hudRecv">0 KB</b></div>
+  <div class="row"><span id="hudK3">throughput</span><b id="hudSpeed">–</b></div>
+</div>
 
-    In addition to the spell checker and data processing optimization, we integrated product images into our recommended system. By calculating the proportion of clicks to the number of times a product was shown, especially for popular items, we aimed to predict these proportions for all products using an artificial neural network (ANN) system. This approach allowed us to overcome the bias problem inherent in earlier algorithms, where the results of clicked products were directly influenced by the products shown.
+<!-- ===================== PLAIN PAGE (edit content here) ===================== -->
+<main class="page">
 
-    While we made significant progress in the development of the recommended system, including the integration of a spell checker, time constraints limited our ability to achieve optimal results in the ANN modeling section of the project.
-                            </p>
-                        </div>
-                        <br>
-                        <a href="https://github.com/mohammadaliamiri1379/the-arrangement-of-products">Products Arrangements</a> <br>
-                        <a href="https://github.com/mohammadaliamiri1379/Spell-checker">Spell Checker</a>
-                    </div>
-                    <!-- End .project-info -->
-                </div>
+  <section id="sitemap">
+    <div class="pkthdr"><span>SRC: <b>sitemap</b></span><span>DST: <a href="#about">about</a></span></div>
+    <h2>What's on this network</h2>
+    <div id="sitemapRows"></div>
+  </section>
 
-                <div class="project shadow-large">
-                    <div class="project-image">
-                            <img src="images/project03.jpg" width="300" style="padding-top: 75px; padding-bottom: 75px;"/>
-                    </div>
-                    <div class="project-info">
-                        <h3>Position Controller for ZAPI Driver</h3>
-                        <div style="height: 175px; overflow: auto; text-align: justify; padding: 15px">
-                            <p>
-                                During my internship at Yektafan Company, I had the opportunity to work on a remarkable project involving the design and implementation of a position controller for the ZAPI driver using Bluetooth Low Energy (BLE) technology. The outcome of this project was a product that allowed precise control of an industrial motor's angular position.
-
-In this system, the angular position of an industrial motor was obtained through a potentiometer, providing accurate feedback. By utilizing a Proportional-Integral (PI) controller, the motor's position could be precisely regulated to the desired user-defined position. The PI controller parameters were dynamically provided via a BLE system and stored in the Electrically Erasable Programmable Read-Only Memory (EEPROM) for future reference.
-
-One of the significant advantages of this system was its versatility. It offered users the flexibility to modify various parameters using their smartphones via Bluetooth connectivity. This capability enhanced the overall user experience and facilitated seamless adjustments to suit specific requirements.
-
-The noteworthy achievement of this project was the successful implementation of a comprehensive system capable of controlling the position of any DC industrial motor with the ZAPI driver. The system exhibited exceptional compatibility, supporting a wide range of supply voltages ranging from above 20 volts to below 80 volts. This versatility opened up numerous possibilities for integration into diverse industrial settings.
-
-To witness the product in action, you can view the video demonstration [here] (insert video link).
-                            </p>
-                        </div>
-                        <br>
-                        <a href="https://www.linkedin.com/posts/mohammad-ali-amiri-3bb5b9207_design-and-implementation-of-a-bluetooth-activity-6852970324355493888-ZvM_?utm_source=share&utm_medium=member_desktop">Position Controller for ZAPI Driver</a> <br>
-                        <a href="https://github.com/mohammadaliamiri1379/Position-Controll-with-nrf52832-">Source Code</a> <br>
-                    </div>
-                </div>
-
-                <div class="project shadow-large">
-                    <div class="project-image">
-                            <img src="images/state.jpg" width="300" style="padding-top: 90px; padding-bottom: 75px;"/>
-                    </div>
-                    <div class="project-info">
-                        <h3>State and Parameter Estimation of DC/DC Converters Based on The Modified Nonlinear Model</h3>
-                        <div style="height: 175px; overflow: auto; text-align: justify; padding: 15px">
-                            <p>
-                                The DC/DC switching converters are designed for converting input direct current (DC) voltage to the desired DC voltage [1]. Many applications, such as dc motor drives, computers, and electronic devices, use switch mode power converters [2]. Throughout the years, scientists have suggested different types of modeling for switching systems. However, despite the extensive models like space state averaging [3]–[6], small signal [7], and large signal [8], These methods are only applicable to a smaller class of converters and cannot produce satisfactory results for resonant type converters, so they are only useful around to the operating point [6]. Most articles that worked on estimating states of DC/DC converters use averaged models of the system and neglect the ripple of the capacitor voltage [9]–[13]. So, the deficiency of an accurate model that can explain both CCM and DCM mode is felt. It is apparent that the designed Kalman filter with the aforementioned models cannot estimate accurately and especially the output ripple in the steady state. For instance, [11], [13] assume that sampling frequency is equal to switching frequency, and this assumption causes loose of information between switching frequencies. Considering both CCM and DCM modes is essential for analyzing and causes a wide range of resistance value estimation. In [11], [14] author overlooks the DCM mode of the boost converter, so the controller cannot operate in a wide range of load resistors. Fig. 1. Ideal model of the Buck converter This study uses differential equations to describe both modes and estimate the inductor current, capacitor voltage, and resistance value in a wide load range. The novel advantage of these equations is that they can handle both CCM and DCM mode properly. It also presents an observer extended Kalman filter for monitoring capacitor voltage, inductor current, and resistor value by measuring merely the capacitor voltage in a noisy environment. In this article, by using a new approach for modeling the DC/DC converters and designing an observer based on Extended Kalman Filter, it is shown that the results for the buck, boost, and buck boost converters are satisfying.
-                            </p>
-                        </div>
-                        <br>
-                        
-                        <a href="https://www.researchgate.net/publication/373803659_State_and_Parameter_Estimation_of_DCDC_Converters_Based_on_The_Modified_Nonlinear_Model">The article</a> <br>
-                        <a href="https://github.com/mohammadaliamiri1379/State-and-Parameter-Estimation-of-DC-DC-Converters-Based-on-The-Modified-Nonlinear-Model">Source Code</a> <br>
-                    </div>
-                </div>
-
-                <div class="project shadow-large">
-
-                    <div class="project-image">
-                        <div style="padding-top: 50px;">
-                            <div class="slideshow-container" >
-
-                                <div class="mySlides fade">
-                                    <img src="images/project04_01.jpg" width="300" height="275">
-                                    <div class="numbertext">1 / 3</div>
-                                </div>
-
-                                <div class="mySlides fade" style="display: none">
-                                    <img src="images/project04_02.jpg" width="300" height="275" >
-                                    <div class="numbertext">2 / 3</div>
-                                </div>
-
-                                <div class="mySlides fade" style="display: none">
-                                    <img src="images/project04_03.jpg" width="300" height="275">
-                                    <div class="numbertext">3 / 3</div>
-                                </div>
-
-                                <a class="prev" onclick="plusSlides(-1)" style="cursor: pointer">&#10094;</a>
-                                <a class="next" onclick="plusSlides(1)" style="cursor: pointer">&#10095;</a>
-                            </div>
-                            <br>
-
-                            <div style="text-align:center">
-                                <span class="dot" onclick="currentSlide(1)"></span>
-                                <span class="dot" onclick="currentSlide(2)"></span>
-                                <span class="dot" onclick="currentSlide(3)"></span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-info">
-                        <h3>Final Thesis</h3>
-                        <div style="height: 200px; overflow: auto; text-align: justify; padding: 15px">
-                            <p>
-                                As the culmination of my Bachelor's degree, my final thesis involved the design, implementation, and control of a current source with adjustable amplitude, bandwidth, and frequency. This project was conducted under the supervision of Dr. Farrokhi, who provided valuable guidance and support throughout the process.
-
-The primary objective of this project was to develop a current (or voltage) source capable of closely following a user-defined curve. With an operating frequency of 10 Hz, we utilized an Arduino Due microcontroller, programmed using MATLAB Simulink, to achieve the desired control and precision.
-
-One of the significant challenges encountered during the project was the presence of process and measurement noise, which could potentially affect the accuracy of the output. To address this issue, we designed a suitable digital filter, specifically a FIR Kaiser filter, which effectively reduced the impact of noise and ensured reliable performance.
-
-By successfully integrating the designed current source, implementing control algorithms, and mitigating noise-related issues, this project demonstrated the effectiveness of our approach in achieving precise and adjustable current waveforms. This work not only provided a valuable opportunity for practical application of theoretical knowledge but also deepened my understanding of electronic systems, control theory, and digital signal processing.
-                            </p>
-                        </div>
-                        <br>
-                        <a href="https://www.linkedin.com/posts/">Project Video</a> <br>
-                        <a href="https://github.com/mohammadaliamiri1379/">Source Code</a> <br>
-                    </div>
-                </div>
-                <div class="project shadow-large">
-                    <div class="project-image">
-                            <img src="images/walk.gif" width="300" style="padding-top: 75px; padding-bottom: 75px;"/>
-                    </div>
-                    <div class="project-info">
-                        <h3>Quadruped Robot</h3>
-                        <div style="height: 175px; overflow: auto; text-align: justify; padding: 15px">
-                            <p>
-                                We embarked on the development of a quadruped robot project, which encompassed three critical components: the structural design, the control system, and the generation of foot trajectories for the robot. Our primary objective was to derive equations that could calculate the angles of the robot's joints. These calculated joint angles would then be employed by the controller to orchestrate the robot's movements.
-                            <p>
-                                However, the progress of the project was halted abruptly due to a significant setback - the failure of the servo motors, coupled with budgetary constraints that limited our ability to acquire replacements. One of the formidable challenges we encountered during the project revolved around achieving stability in both the stationary and moving phases of the robot.
-                            <p>
-                                In the stationary phase, we sought to ensure the robot maintained a stable stance. This necessitated the use of a gyroscope to aid in balance. At various points, we contemplated employing multi-variable input control strategies to further enhance stability.
-                            <p>
-                                In the moving phase, the complexity escalated as we needed to control each leg individually and manage the remaining joints to prevent the robot from toppling over. This phase required meticulous coordination to ensure the robot's movements were smooth and controlled.
-                            <p>
-                                While our journey was interrupted by these challenges, our passion for quadruped robot design and control remains undiminished, and we are hopeful that future endeavors will yield success.
-                            </p>
-                        </div>
-                        <br><br>
-                        
-                        <a href="https://github.com/mohammadaliamiri1379/quadruped-robot-simulation-and-design">Source Code</a> <br>
-                    </div>
-                </div>
-                <div class="project shadow-large">
-                    <div class="project-image">
-                            <img src="images/project.jpg" width="300" style="padding-top: 75px; padding-bottom: 75px;"/>
-                    </div>
-                    <div class="project-info">
-                        <h3>nRF52832 MicroController</h3>
-                        <div style="height: 175px; overflow: auto; text-align: justify; padding: 15px">
-                            <p>
-                                During my employment at Sepahbod Company, I was involved in a significant project centered around the development of an embedded system using the nRF52832 microcontroller. This project encompassed various tasks, including the setup of essential peripherals and the creation of libraries for Real-Time Clock (RTC), Electrically Erasable Programmable Read-Only Memory (EEPROM), and power management functionalities.
-
-To facilitate the desired features, we utilized specific equipment, including the AT24C256, PCF8563, and tps65721. These components played crucial roles in the system's overall functionality and contributed to achieving the project's objectives.
-
-Throughout the development process, we relied on the Mbed platform for coding. Leveraging the Mbed platform provided us with a robust and efficient framework for writing code and implementing the required functionalities in a streamlined manner.
-
-Working on this embedded system project at Sepahbod Company provided me.
-                            </p>
-                        </div>
-                        <br><br>
-                        
-                        <a href="https://github.com/mohammadaliamiri1379/NRF52832-libraries">Source Code</a> <br>
-                    </div>
-                </div>
-
-                <div class="project shadow-large">
-                    <div class="project-image">
-                            <img src="images/Project06.gif" width="300" style="padding-top: 75px; padding-bottom: 75px;"/>
-                    </div>
-                    <div class="project-info">
-                        <h3>Distance-Balancer Mobile Robot</h3>
-                        <div style="height: 175px; overflow: auto; text-align: justify; padding: 15px">
-                            <p>
-                                Under the supervision of Dr. Ebadollahi, I worked on a fascinating robotic project called the Distance-Balancer Mobile Robot. The primary goal of this project was to design a robot capable of maintaining a fixed distance from an object. To achieve this, we employed various techniques, including denoising an ultrasonic sensor and implementing a PID (Proportional-Integral-Derivative) controller.
-
-By effectively denoising the ultrasonic sensor, we were able to accurately measure the distance between the robot and the object in its surroundings. This data served as the input for the PID controller, which enabled the robot to dynamically adjust its movements to maintain a consistent distance.
-
-To fine-tune the PID controller and ensure optimal performance, we utilized model identification techniques specific to the mobile robot. This involved analyzing the robot's behavior, collecting data, and deriving the appropriate PID parameters. The PID tuner functionality of MATLAB played a crucial role in this process, aiding us in finding the ideal set of parameters for the controller.
-                            </p>
-                        </div>
-                        <br>
-                        
-                        <a href="https://youtu.be/J_GZugYicGY">Project Video</a> <br>
-                    </div>
-                </div>
-
-                <div class="project shadow-large">
-                    <div class="project-image">
-                            <img src="images/p8.gif" width="300" style="padding-top: 75px; padding-bottom: 75px;"/>
-                    </div>
-                    <div class="project-info">
-                        <h3>Liquid Surface Height PID Controller</h3>
-                        <div style="height: 175px; overflow: auto; text-align: justify; padding: 15px">
-                            <p>
-                                The project focused on implementing a Liquid Surface Height Controller using a PID (Proportional-Integral-Derivative) approach. The system aimed to regulate and maintain a desired level of liquid in a container. To achieve this, an ultrasonic sensor was utilized to measure the liquid's level, which was then fed back into a closed-loop control system.
-
-By integrating the ultrasonic sensor into the setup, we were able to accurately capture real-time data on the liquid's height. This information served as crucial feedback for the closed-loop control system, allowing it to dynamically adjust and control the liquid's level.
-
-The implementation of the Liquid Surface Height Controller with PID not only showcased the power of feedback control systems but also highlighted the importance of precise sensing techniques. This project offered a practical solution for maintaining liquid levels in various applications, ensuring optimal performance and efficiency.
-                            </p>
-                        </div>
-                        <br>
-                        
-                        <a href="https://youtu.be/s_VHK-zCemc">Project Video</a> <br>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <section id="about">
+    <div class="pkthdr"><span>SRC: <b>about</b></span><span>DST: <a href="#experience">experience</a></span></div>
+    <h2>About me</h2>
+    <div class="about">
+      <img src="photo.jpg" alt="Mohammadali Amiri" width="150" height="150">
+      <div>
+        <p>I'm an M.Sc. Telecommunications Engineering student (Internet Engineering) at Politecnico di Milano. I build network and systems software with Linux, eBPF/XDP and Go.</p>
+        <p>Before that I worked as an AI engineer on NLP and recommender systems, so I like projects where networks, systems and data meet.</p>
+        <table class="kv">
+          <tr><td>location</td><td>Milan, Italy</td></tr>
+          <tr><td>interfaces</td><td>Networking · Linux/eBPF · AI systems</td></tr>
+          <tr><td>languages</td><td>English C1 · Persian native · Italian A2</td></tr>
+          <tr><td>status</td><td class="state">● open to opportunities</td></tr>
+        </table>
+        <button class="btn" id="resumeBtn">⬇ download résumé</button>
+      </div>
     </div>
+  </section>
 
-
-
-    <div id="education">
-        <h2 class="heading">Passions & Expertise</h2>
-        <div class="education-block">
-            <h3>Psychology</h3>
-<!--            <span class="professional-development-date">Sept 2016 - Sept 2017</span>-->
-<!--            <h4>Bachelor of Science in Computer Science</h4>-->
-            <br><br>
-            <p>
-                I completed a one-year psychology analysis course out of personal interest in the Psychology Department. During this course, I delved into various subjects that equipped me with a deeper understanding of the human mind, and I developed a strong passion for it. This newfound ability has enabled me to excel in understanding people, recognizing their personality styles, and even identifying certain disorders, although I do not hold professional qualifications in this field. My studies have included topics such as Freudian psychology, PDM-2 (Psychodynamic Diagnostic Manual, Second Edition), Winicottian theory, and Kleinian psychoanalysis.
-            </p>
-        </div>
-
-        <div class="education-block">
-            <h3>Economy</h3>
-<!--            <span class="professional-development-date">Sept 2016 - Sept 2017</span>-->
-<!--            <h4>Bachelor of Science in Computer Science</h4>-->
-            <br><br>
-            <p>
-                  
-                I have always had a keen interest in economics, particularly in understanding how free markets operate and respond. To enhance my knowledge in this field, I devoted time to studying various books. This endeavor has sharpened my analytical thinking and broadened my understanding of real-world problems, thereby improving my decision-making skills in economic matters. Some of the books I have delved into include "Principles of Economics" by Mankiw and texts on research operations.
-            </p>
-        </div>
-
-        <div class="education-block">
-            <h3>Novels and Movies</h3>
-<!--            <span class="professional-development-date">Sept 2016 - Sept 2017</span>-->
-<!--            <h4>Bachelor of Science in Computer Science</h4>-->
-            <br><br>
-            <p>
-                When it comes to novels, I have an affinity for the realistic style. Works like Fyodor Dostoevsky's "Crime and Punishment" and Leo Tolstoy's "The Death of Ivan Ilyich" had huge development in my the journy of my mind. These novels are more than just stories; they are intricate journeys through different epochs and societies, offering profound insights into the human condition.
-                <p> 
-                My passion for cinema transcends boundaries, encompassing a diverse array of films that range from Christopher Nolan's mind-bending creations like "Inception" to the timeless samurai classics of Akira Kurosawa and the profound narratives of Iranian cinema, exemplified by Abbas Kiarostami. These cinematic journeys enrich my cultural horizons and deeply influence my worldview. I view movies as more than just entertainment; they are vehicles for exploration and introspection, shaping how I perceive the world and fostering a profound appreciation for the art of storytelling on the silver screen.
-            </p>
-        </div>
-
-
+  <section id="experience">
+    <div class="pkthdr"><span>SRC: <b>experience</b></span><span>DST: <a href="#projects">projects</a></span></div>
+    <h2>Experience &amp; education</h2>
+    <!-- each .hop line: number, name, year, latency. The "# ..." line under it is a short note. -->
+    <div class="term" id="trace">
+      <div class="term-bar"><i></i><i></i><i></i><span>bash</span></div>
+      <div class="term-body">
+        <div class="tl cmdline"><span class="ps">$</span> traceroute you</div>
+        <div class="tl muted">traceroute to you, 7 hops max, 60 byte packets</div>
+        <div class="tl hop"><span class="n">1</span><span class="t">B.Sc. Electrical Eng. · IUST</span><span class="y">2018</span><span class="ms">12 ms</span></div>
+        <div class="tl note"># control systems, Tehran</div>
+        <div class="tl hop"><span class="n">2</span><span class="t">R&amp;D Intern · Yektafan</span><span class="y">2021</span><span class="ms">18 ms</span></div>
+        <div class="tl note"># built an IoT demonstration system</div>
+        <div class="tl hop"><span class="n">3</span><span class="t">Embedded Programmer · Sepahbod</span><span class="y">2022</span><span class="ms">21 ms</span></div>
+        <div class="tl note"># embedded libraries, timing &amp; sync debugging</div>
+        <div class="tl hop"><span class="n">4</span><span class="t">M.Eng. Bioelectric Eng. · IUST</span><span class="y">2022</span><span class="ms">27 ms</span></div>
+        <div class="tl hop"><span class="n">5</span><span class="t">AI Engineer · Kasbino</span><span class="y">2023</span><span class="ms">33 ms</span></div>
+        <div class="tl note"># AI pipelines, recommender systems, NLP</div>
+        <div class="tl hop"><span class="n">6</span><span class="t">M.Sc. Telecom Eng. @ Polimi</span><span class="y">2024</span><span class="ms">38 ms</span></div>
+        <div class="tl note"># Internet Engineering track, ongoing</div>
+        <div class="tl hop here"><span class="n">7</span><span class="t">→ you are here</span></div>
+      </div>
     </div>
+  </section>
 
+  <section id="projects">
+    <div class="pkthdr"><span>SRC: <b>projects</b></span><span>DST: <a href="#skills">skills</a></span></div>
+    <h2>Projects</h2>
+    <div class="cards">
+      <div class="card"><div class="proc">PID 1 · running</div><h3>Net-PSI</h3>
+        <p>Adaptive XDP ingress control: uses Linux pressure stall info (PSI) to throttle traffic before a service overloads.</p>
+        <div class="tags"><span>Go</span><span>C</span><span>eBPF/XDP</span><span>cgroup v2</span></div>
+        <a href="https://github.com/mohammadaliamiri1379/net-psi" target="_blank" rel="noopener">github →</a></div>
+      <div class="card"><div class="proc">PID 2 · running</div><h3>Distributed data pipelines</h3>
+        <p>Streaming and batch processing components with Kafka and Spark.</p>
+        <div class="tags"><span>Java</span><span>Kafka</span><span>Spark</span></div>
+        <a href="https://github.com/mohammadaliamiri1379/networked-software-distributed-systems-labs-main" target="_blank" rel="noopener">github →</a></div>
+    </div>
+  </section>
 
+  <section id="skills">
+    <div class="pkthdr"><span>SRC: <b>skills</b></span><span>DST: <a href="#links">links</a></span></div>
+    <h2>Skills</h2>
+    <div class="ifgroup"><h3>Gi0/1 · networking &amp; systems</h3>
+      <div class="ports"><span>Linux</span><span>eBPF / XDP</span><span>Operating systems</span><span>TCP/IP</span></div></div>
+    <div class="ifgroup"><h3>Gi0/2 · programming &amp; data</h3>
+      <div class="ports"><span>Go</span><span>Python</span><span>C</span><span>C++</span><span>Java</span><span>Shell</span><span>Apache Kafka</span><span>Apache Spark</span></div></div>
+    <div class="ifgroup"><h3>Gi0/3 · AI &amp; ML</h3>
+      <div class="ports"><span>NLP</span><span>Recommender systems</span><span>LLM agents</span><span>TensorFlow</span><span>scikit-learn</span></div></div>
+  </section>
 
+  <section id="links">
+    <div class="pkthdr"><span>SRC: <b>links</b></span><span>DST: <a href="#contact">contact</a></span></div>
+    <h2>Links</h2>
+    <table class="kv">
+      <tr><td>GitHub</td><td><a href="https://github.com/mohammadaliamiri1379" target="_blank" rel="noopener">mohammadaliamiri1379</a> · <span class="state">Established</span></td></tr>
+      <tr><td>LinkedIn</td><td><a href="https://www.linkedin.com/in/mohammad-ali-amiri-3bb5b9207" target="_blank" rel="noopener">mohammad-ali-amiri</a> · <span class="state">Established</span></td></tr>
+      <tr><td>Résumé</td><td><a href="resume.pdf" download="Mohammadali_Amiri_Resume.pdf" id="resumeLink">resume.pdf</a> · <span class="state">Established</span></td></tr>
+    </table>
+  </section>
 
-    <footer>
-        <div class="container">
-            <div class="row">
-                <div class="col-sm-5 copyright">
-                    <p>
-                        Copyright &copy; <span id="current-year">2023</span> MohammadAli Amiri
-                    </p>
-                </div>
-                <div class="col-sm-2 top">
-                    <span id="to-top">
-                        <i class="fa fa-chevron-up" aria-hidden="true"></i>
-                    </span>
-                </div>
-                <div class="col-sm-5 social">
-                    <ul>
-                        <li>
-                            <a href="https://github.com/mohammadaliamiri1379/my-website" target="_blank"><i class="fa fa-github" aria-hidden="true"></i></a>
-                        </li>
-                        <li>
-                            <a href="https://www.linkedin.com/in/mohammad-ali-amiri-3bb5b9207/" target="_blank"><i class="fa fa-linkedin" aria-hidden="true"></i></a>
+  <section id="contact">
+    <div class="pkthdr"><span>SRC: <b>contact</b></span><span>DST: <a href="#">you</a></span></div>
+    <h2>Contact</h2>
+    <table class="kv">
+      <tr><td>permit email</td><td><a class="email" data-u="mohammadali.amiri" data-d="mail.polimi.it" href="#">(enable JavaScript)</a></td></tr>
+      <tr><td>permit linkedin</td><td><a href="https://www.linkedin.com/in/mohammad-ali-amiri-3bb5b9207" target="_blank" rel="noopener">send a message</a></td></tr>
+      <tr><td>deny spam</td><td style="color:var(--muted)">any any log</td></tr>
+    </table>
+  </section>
+</main>
 
-                        </li>
-                        <li>
-                            <a href="https://www.goodreads.com/user/show/162622707-mandal" target="_blank"><i class='fab fa-goodreads-g'></i>
-                                <img src="images/goodreads.png" style="opacity: 0.5">
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </footer>
+<footer>
+  <span>8 devices · 7 links up · built by hand, hosted on GitHub Pages</span>
+  <span>© <span id="yr"></span> Mohammadali Amiri</span>
+</footer>
 
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
-    <script src="js/scripts.min.js"></script>
+<script>
+/* ============================ CONFIG ============================ */
+const RESUME_URL  = 'resume.pdf';
+const RESUME_NAME = 'Mohammadali_Amiri_Resume.pdf';
+const MIN_TRANSFER_MS = 2200;   // shortest time the transfer animation runs
+
+const NODES = {
+  you:   {icon:'laptop',   host:'you',          label:'Your computer', action:'ping'},
+  fw:    {icon:'firewall', host:'fw-01',        label:'Contact',       sec:'contact'},
+  rtr:   {icon:'router',   host:'core-rtr',     label:'About me',      sec:'about'},
+  cloud: {icon:'cloud',    host:'internet',     label:'Links',         sec:'links'},
+  sw:    {icon:'switch',   host:'sw-access',    label:'Sitemap',       sec:'sitemap'},
+  proj:  {icon:'server',   host:'srv-projects', label:'Projects',      sec:'projects'},
+  db:    {icon:'db',       host:'db-resume',    label:'Résumé',        action:'resume'},
+  nms:   {icon:'nms',      host:'nms',          label:'Skills',        sec:'skills'},
+};
+const LINKS = [['you','fw','1G'],['fw','rtr','10G'],['rtr','cloud','BGP'],
+               ['rtr','sw','40G'],['sw','proj','10G'],['sw','db','10G'],['sw','nms','1G']];
+const LAYOUTS = {
+  wide:{w:1000,h:600,pos:{you:[90,330],fw:[255,330],rtr:[450,330],cloud:[450,120],
+                          sw:[650,330],proj:[870,160],db:[890,330],nms:[870,500]}},
+  tall:{w:600,h:1150,pos:{you:[300,1040],fw:[300,850],rtr:[300,620],cloud:[100,620],
+                          sw:[300,380],proj:[100,140],db:[300,110],nms:[500,140]}},
+};
+
+/* ============================ ENGINE ============================ */
+const NS='http://www.w3.org/2000/svg',$=s=>document.querySelector(s);
+const svg=$('#net'),gL=$("#wires"),gP=$('#packets'),gN=$('#nodes');
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tallMQ=matchMedia('(max-aspect-ratio: 85/100)');
+let L,lineEls={},nodeEls={};
+$('#yr').textContent=new Date().getFullYear();
+
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+const P=id=>L.pos[id],key=(a,b)=>[a,b].sort().join('|');
+
+const ADJ={};LINKS.forEach(([a,b])=>{(ADJ[a]??=[]).push(b);(ADJ[b]??=[]).push(a)});
+function route(from,to){
+  const prev={[from]:null},q=[from];
+  while(q.length){const c=q.shift();if(c===to)break;for(const n of ADJ[c])if(!(n in prev)){prev[n]=c;q.push(n)}}
+  const path=[];for(let c=to;c!=null;c=prev[c])path.unshift(c);return path;
+}
+
+function render(){
+  L=tallMQ.matches?LAYOUTS.tall:LAYOUTS.wide;
+  svg.setAttribute('viewBox',`0 0 ${L.w} ${L.h}`);$('#bg').setAttribute('width',L.w);$('#bg').setAttribute('height',L.h);
+  gL.innerHTML=gN.innerHTML=gP.innerHTML='';packets.length=0;lineEls={};nodeEls={};
+  for(const [a,b,sp] of LINKS){
+    const [x1,y1]=P(a),[x2,y2]=P(b);
+    lineEls[key(a,b)]=el('line',{x1,y1,x2,y2,class:'link'},gL);
+    const vert=Math.abs(x1-x2)<Math.abs(y1-y2);
+    el('text',{x:(x1+x2)/2+(vert?8:0),y:(y1+y2)/2+(vert?4:-8),class:'speed','text-anchor':vert?'start':'middle'},gL).textContent=sp;
+  }
+  for(const id in NODES){
+    const n=NODES[id],[x,y]=P(id);
+    const g=el('g',{class:'node',transform:`translate(${x} ${y})`,tabindex:0,role:'button','aria-label':`${n.label} (${n.host})`},gN);
+    if(id==='db')el('rect',{x:-46,y:-46,width:92,height:92,class:'pulse'},g);
+    el('rect',{x:-33,y:-33,width:76,height:76,class:'shadow'},g);
+    el('rect',{x:-38,y:-38,width:76,height:76,rx:4,class:'tile'},g);
+    el('use',{href:'#i-'+n.icon,class:'icon'},g);
+    el('rect',{x:24,y:-32,width:8,height:8,class:'status'},g);
+    if(id==='db'){el('rect',{x:-20,y:-52,width:40,height:16,class:'badge-bg'},g);
+      el('text',{x:0,y:-40,'text-anchor':'middle',class:'badge'},g).textContent='PDF';}
+    if(id==='you')el('rect',{id:'dlbar',x:-16,y:-15,width:0,height:21,rx:1},g);
+    el('text',{y:60,class:'host'},g).textContent=n.host;
+    el('text',{y:80,class:'sub'},g).textContent=n.label;
+    g.addEventListener('click',()=>activate(id));
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(id)}});
+    nodeEls[id]=g;
+  }
+}
+
+/* packets */
+const packets=[],linkTimers={};
+function light(path,data,ms){
+  for(let i=0;i<path.length-1;i++){
+    const k=key(path[i],path[i+1]),ln=lineEls[k];if(!ln)continue;
+    ln.classList.add('active');ln.classList.toggle('data',!!data);
+    clearTimeout(linkTimers[k]);linkTimers[k]=setTimeout(()=>ln.classList.remove('active','data'),ms);
+  }
+}
+function send(path,{type='req',r=4.5,speed=.5,faint=false,onArrive}={}){
+  if(reduceMotion)speed*=3;
+  const pts=path.map(P),segs=[];let total=0;
+  for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);segs.push(d);total+=d}
+  r=Math.round(r*1.1);const c=el('rect',{width:2*r,height:2*r,x:pts[0][0]-r,y:pts[0][1]-r,class:`pkt ${type}${faint?' faint':''}`},gP);c._r=r;
+  packets.push({pts,segs,total,speed,t0:performance.now(),el:c,onArrive});
+  if(!faint)light(path,type==='data',total/speed+250);
+}
+function tick(now){
+  for(let i=packets.length-1;i>=0;i--){
+    const p=packets[i];let d=(now-p.t0)*p.speed;
+    if(d>=p.total){p.el.remove();packets.splice(i,1);p.onArrive&&p.onArrive();continue}
+    let s=0;while(d>p.segs[s]){d-=p.segs[s];s++}
+    const [ax,ay]=p.pts[s],[bx,by]=p.pts[s+1],f=d/p.segs[s];
+    p.el.setAttribute('x',Math.round(ax+(bx-ax)*f-p.el._r));p.el.setAttribute('y',Math.round(ay+(by-ay)*f-p.el._r));
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+function flash(id){const g=nodeEls[id];if(!g)return;g.classList.remove('hit');void g.getBBox();g.classList.add('hit')}
+
+/* click a device: request out, responses back, then jump to its section */
+function activate(id){
+  const n=NODES[id];
+  Object.values(nodeEls).forEach(g=>g.classList.remove('on'));nodeEls[id].classList.add('on');
+  if(n.action==='ping')return ping();
+  const path=route('you',id),back=[...path].reverse();
+  send(path,{onArrive:()=>{
+    flash(id);
+    if(n.action==='resume')return startResume();
+    let done=false;
+    for(let i=0;i<3;i++)setTimeout(()=>send(back,{type:'res',onArrive:()=>{flash('you');if(!done){done=true;goTo(n.sec)}}}),i*120);
+  }});
+}
+function goTo(sec){
+  const s=document.getElementById(sec);if(!s)return;
+  s.scrollIntoView({behavior:reduceMotion?'auto':'smooth'});
+  s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),1800);
+  setTimeout(()=>Object.values(nodeEls).forEach(g=>g.classList.remove('on')),600);
+}
+
+/* HUD helper */
+const hud=$('#hud');let hudTimer;
+function hudShow(mode,title,rows){
+  clearTimeout(hudTimer);hud.hidden=false;hud.className='hud'+(mode?' '+mode:'');$('#hudTitle').textContent=title;
+  if(rows)[['hudK1','hudFile'],['hudK2','hudRecv'],['hudK3','hudSpeed']].forEach(([k,v],i)=>{$('#'+k).textContent=rows[i][0];$('#'+v).textContent=rows[i][1]});
+}
+const hudHide=ms=>{hudTimer=setTimeout(()=>{hud.hidden=true;$('#dlbar')?.setAttribute('width',0)},ms)};
+
+/* clicking your own laptop: ping the core router */
+function ping(){
+  const path=route('you','rtr'),back=[...path].reverse(),rtts=[];let n=0;
+  hudShow('ping','ping core-rtr',[['seq','0'],['rtt','…'],['loss','0%']]);
+  (function one(){
+    const t=performance.now();
+    send(path,{r:3.5,onArrive:()=>send(back,{type:'res',r:3.5,onArrive:()=>{
+      const rtt=Math.round((performance.now()-t)/10);rtts.push(rtt);n++;flash('you');
+      $('#hudFile').textContent=n;$('#hudRecv').textContent=`${rtt} ms (sim)`;
+      if(n<3)one();else{$('#hudTitle').textContent=`✓ core-rtr is alive · avg ${Math.round(rtts.reduce((a,b)=>a+b)/3)} ms`;nodeEls.you.classList.remove('on');hudHide(3000)}
+    }})});
+  })();
+}
+
+/* résumé: packet rate follows the real throughput of the download */
+const fmtB=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB';
+let downloading=false;
+function startResume(){
+  if(downloading)return;downloading=true;
+  hudShow('','db-resume → you · transferring',[['file',RESUME_URL],['received','0 KB'],['throughput','–']]);$('#hudBar').style.width='0';
+  const back=route('db','you'),t0=performance.now(),bar=$('#dlbar');
+  let received=0,total=0,done=false,error=null,blob=null,simulated=false,lastEmit=0,tF0=performance.now(),tF1=0;
+  (async()=>{
+    try{
+      const r=await fetch(RESUME_URL,{cache:'no-store'});
+      if(!r.ok){error=r.status;return}
+      total=+r.headers.get('content-length')||0;
+      const reader=r.body.getReader(),chunks=[];
+      for(;;){const {done:d,value}=await reader.read();if(d)break;chunks.push(value);received+=value.length}
+      total=received;blob=new Blob(chunks,{type:"application/octet-stream"});tF1=performance.now();done=true; // octet-stream: browser saves it instead of opening a PDF viewer
+    }catch(e){simulated=true;done=true}   // e.g. opened as a local file: animate, then link to the PDF
+  })();
+  function step(now){
+    const t=now-t0;
+    if(error)return fail(error,back);
+    const real=done?1:(total?received/total:0),vis=Math.min(real,t/MIN_TRANSFER_MS);
+    const bps=received/(Math.max((tF1||now)-tF0,1)/1000); // real download speed, frozen once done
+    const rate=simulated?12:Math.max(6,Math.min(32,6+Math.log2(1+bps/8192)*3)); // packets/s grow with throughput
+    if(vis<1&&now-lastEmit>1000/rate){lastEmit=now;send(back,{type:"data",r:3.5,speed:.75,onArrive:()=>flash('you')})}
+    $('#hudBar').style.width=(vis*100).toFixed(1)+'%';
+    $('#hudRecv').textContent=simulated?`${Math.round(vis*100)} %`:`${fmtB(Math.round(received*(vis/(real||1))))}${total?' / '+fmtB(total):''}`;
+    $('#hudSpeed').textContent=simulated?'offline preview':(bps>0?fmtB(Math.round(bps))+'/s':'–');
+    bar.setAttribute('width',(32*vis).toFixed(1));
+    if(vis>=1){send(back,{type:"data",r:5,speed:.75,onArrive:()=>finish(blob,t,total)});return}
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function finish(blob,ms,total){
+  const a=document.createElement('a');a.href=blob?URL.createObjectURL(blob):RESUME_URL;a.download=RESUME_NAME;
+  document.body.appendChild(a);a.click();a.remove();if(blob)setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  $('#hudTitle').textContent=`✓ received ${total?fmtB(total)+' ':''}in ${(ms/1000).toFixed(1)} s`;
+  flash('you');downloading=false;nodeEls.db.classList.remove('on');hudHide(3500);
+}
+function fail(status,back){
+  send(back,{type:'err',r:5});
+  hudShow('err',`✕ ICMP unreachable (HTTP ${status})`,[['file',RESUME_URL],['status','missing'],['throughput','–']]);
+  $('#hudBar').style.width='100%';downloading=false;hudHide(4000);
+}
+
+/* résumé button / link in the plain page → run the same transfer in the topology */
+function resumeFromPage(e){e.preventDefault();scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});setTimeout(()=>activate('db'),reduceMotion?0:500)}
+$('#resumeBtn').onclick=resumeFromPage;$('#resumeLink').onclick=resumeFromPage;
+
+/* email (assembled here so bots can't scrape it) */
+document.querySelectorAll('a.email').forEach(a=>{const m=a.dataset.u+'@'+a.dataset.d;a.href='mailto:'+m;a.textContent=m});
+
+/* sitemap rows */
+for(const [k,v] of Object.entries(NODES)){if(k==='sw'||k==='you')continue;
+  const b=document.createElement('button');b.className='goto';b.innerHTML=`<span></span><b></b>`;
+  b.firstChild.textContent=v.host;b.lastChild.textContent='→ '+v.label;b.style.fontWeight='400';
+  b.onclick=()=>{scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});setTimeout(()=>activate(k),reduceMotion?0:500)};
+  $('#sitemapRows').appendChild(b)}
+
+/* background traffic */
+if(!reduceMotion)setInterval(()=>{
+  if(document.hidden||scrollY>innerHeight)return;const [a,b]=LINKS[Math.random()*LINKS.length|0];
+  send(Math.random()<.5?[a,b]:[b,a],{type:Math.random()<.5?'req':'res',r:2.5,speed:.18,faint:true});
+},900);
+
+/* traceroute: dotted leaders + reveal line by line when scrolled into view */
+document.querySelectorAll(".tl.hop:not(.here) .t").forEach(t=>{const s=document.createElement("span");s.className="fill";t.after(s)});
+if(!reduceMotion&&"IntersectionObserver" in window){
+  document.documentElement.classList.add("js");
+  const lines=[...document.querySelectorAll("#trace .tl")];
+  new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();
+    lines.forEach((l,i)=>setTimeout(()=>l.classList.add("shown"),i*90))},{threshold:.25}).observe(document.getElementById("trace"));
+}
+
+/* dark mode toggle */
+const themeBtn=$("#themeBtn");
+function syncThemeBtn(){const d=document.documentElement.dataset.theme==="dark";themeBtn.textContent=d?"LIGHT":"DARK";themeBtn.setAttribute("aria-pressed",d)}
+themeBtn.onclick=()=>{const d=document.documentElement.dataset.theme!=="dark";
+  if(d)document.documentElement.dataset.theme="dark";else delete document.documentElement.dataset.theme;
+  localStorage.setItem("theme",d?"dark":"light");syncThemeBtn()};
+syncThemeBtn();
+
+render();
+tallMQ.addEventListener('change',()=>setTimeout(render,100));
+</script>
 </body>
-
 </html>
