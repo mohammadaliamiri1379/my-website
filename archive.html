@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(t==="dark")document.documentElement.dataset.theme="dark"})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Old projects — Mohammadali Amiri</title>
+<meta name="description" content="Earlier embedded, control and robotics projects by Mohammadali Amiri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="top">
+  <a class="brand" href="index.html"><span class="led"></span>mohammadaliamiri1379<span class="dim">.github.io</span></a>
+  <div class="right">
+  <nav aria-label="Pages"><a href="index.html">home</a><a href="index.html#projects">projects</a><a href="archive.html">archive</a></nav>
+  <button class="themebtn" id="themeBtn" type="button" aria-label="Switch dark mode">DARK</button>
+  </div>
+</div>
+
+<main class="page" style="border-top:0">
+  <div class="archive-hero">
+    <div class="pkthdr"><span>SRC: <b>archive</b></span><span>DST: <a href="index.html">home</a></span></div>
+    <h1>Old projects</h1>
+    <div class="cmdline">$ ps aux <b>--state=stopped</b> &nbsp;# earlier embedded, control and robotics work</div>
+  </div>
+
+  <!-- each .card is one old project -->
+  <div class="oldlist">
+
+    <article class="card">
+      <div class="proc">PID 101 · stopped · 2021</div>
+      <h2>Position controller for ZAPI driver</h2>
+      <div class="where">Internship · Yektafan Company</div>
+      <ul>
+        <li>Bluetooth Low Energy controller that sets the angular position of an industrial DC motor driven by a ZAPI driver.</li>
+        <li>Potentiometer feedback and a PI controller; gains are set from a phone over BLE and saved in EEPROM.</li>
+        <li>Works with any DC industrial motor on the ZAPI driver, from 20 V to 80 V supplies.</li>
+      </ul>
+      <div class="tags"><span>nRF52832</span><span>BLE</span><span>PI control</span><span>EEPROM</span><span>ARM Mbed</span></div>
+      <div class="lnk">
+        <a href="https://www.linkedin.com/posts/mohammadali-amiri-3bb5b9207_design-and-implementation-of-a-bluetooth-ugcPost-6852970098332864512-dwL5/" target="_blank" rel="noopener">video demo →</a>
+        <a href="https://github.com/mohammadaliamiri1379/Position-Controll-with-nrf52832-" target="_blank" rel="noopener">github →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="proc">PID 102 · stopped · 2022</div>
+      <h2>Adjustable current source (B.Sc. thesis)</h2>
+      <div class="where">Iran University of Science and Technology · supervised by Dr. Farrokhi</div>
+      <ul>
+        <li>Current (or voltage) source that follows a user-defined curve, with adjustable amplitude, bandwidth and frequency.</li>
+        <li>Arduino Due programmed from MATLAB Simulink, running at 10 Hz.</li>
+        <li>FIR Kaiser filter to suppress process and measurement noise.</li>
+      </ul>
+      <div class="tags"><span>Control</span><span>DSP</span><span>Simulink</span><span>Arduino Due</span></div>
+      <div class="lnk">
+        <a href="https://github.com/mohammadaliamiri1379/the-current-source-with-adjustable-amplitude-bandwidth-and-frequency" target="_blank" rel="noopener">github →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="proc">PID 103 · stopped · 2022</div>
+      <h2>nRF52832 embedded libraries</h2>
+      <div class="where">Embedded Programmer · Sepahbod Company</div>
+      <ul>
+        <li>Peripheral setup and drivers for an nRF52832 board on ARM Mbed.</li>
+        <li>Libraries for real-time clock (PCF8563), EEPROM (AT24C256) and power management (TPS65721).</li>
+      </ul>
+      <div class="tags"><span>C++</span><span>nRF52832</span><span>ARM Mbed</span><span>I²C</span></div>
+      <div class="lnk">
+        <a href="https://github.com/mohammadaliamiri1379/NRF52832-libraries" target="_blank" rel="noopener">github →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="proc">PID 104 · <span class="halt">halted</span> · servo failure</div>
+      <h2>Quadruped robot</h2>
+      <div class="where">Team project · design, control, foot trajectories</div>
+      <ul>
+        <li>Derived the equations for the robot's joint angles, used by the controller to drive each leg.</li>
+        <li>Gyroscope-based balance while standing; per-leg coordination while walking.</li>
+        <li>Stopped when the servo motors failed and there was no budget to replace them.</li>
+      </ul>
+      <div class="tags"><span>Robotics</span><span>Kinematics</span><span>Control</span><span>Simulation</span></div>
+      <div class="lnk">
+        <a href="https://github.com/mohammadaliamiri1379/quadruped-robot-simulation-and-design" target="_blank" rel="noopener">github →</a>
+      </div>
+    </article>
+
+  </div>
+
+  <a class="more" href="index.html">&lt; back to the network</a>
+</main>
+
+<footer>
+  <span>archive · 4 processes stopped</span>
+  <span>© <span id="yr"></span> Mohammadali Amiri</span>
+</footer>
+
+<script>
+document.getElementById("yr").textContent=new Date().getFullYear();
+const themeBtn=document.getElementById("themeBtn");
+function syncThemeBtn(){const d=document.documentElement.dataset.theme==="dark";themeBtn.textContent=d?"LIGHT":"DARK";themeBtn.setAttribute("aria-pressed",d)}
+themeBtn.onclick=()=>{const d=document.documentElement.dataset.theme!=="dark";
+  if(d)document.documentElement.dataset.theme="dark";else delete document.documentElement.dataset.theme;
+  localStorage.setItem("theme",d?"dark":"light");syncThemeBtn()};
+syncThemeBtn();
+</script>
+</body>
+</html>
